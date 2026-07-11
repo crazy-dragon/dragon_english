@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DragonEnglish - Observability</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --bg-card-hover: #3d4f65;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-indigo: #4F46E5;
+            --accent-violet: #8B5CF6;
+            --accent-cyan: #22D3EE;
+            --accent-pink: #EC4899;
+            --accent-green: #22c55e;
+            --accent-orange: #F97316;
+            --border-color: #475569;
+            --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        /* Control Bar */
+        .control-bar {
+            position: sticky;
+            top: 0;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            z-index: 100;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .control-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--accent-indigo);
+            transform: translateY(-1px);
+        }
+        
+        .btn.active {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
+        }
+        
+        .btn-user {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            border: none;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.35);
+        }
+        
+        .btn-user:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+        
+        .btn-export {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        
+        .btn-export:hover {
+            background: var(--accent-violet);
+            border-color: var(--accent-violet);
+        }
+        
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-icon {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+        }
+        
+        .date-display {
+            min-width: 140px;
+            text-align: center;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 15px;
+        }
+        
+        .export-group {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 32px 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-secondary), var(--bg-card));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--card-accent), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--card-accent);
+        }
+        
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .stat-card.audio { --card-accent: #4F46E5; }
+        .stat-card.audio .stat-value { color: #4F46E5; }
+        
+        .stat-card.definition { --card-accent: #8B5CF6; }
+        .stat-card.definition .stat-value { color: #8B5CF6; }
+        
+        .stat-card.mark { --card-accent: #EC4899; }
+        .stat-card.mark .stat-value { color: #EC4899; }
+        
+        .stat-card.unmark { --card-accent: #22D3EE; }
+        .stat-card.unmark .stat-value { color: #22D3EE; }
+        
+        .stat-card.example { --card-accent: #F97316; }
+        .stat-card.example .stat-value { color: #F97316; }
+        
+        /* Chart Container */
+        .chart-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        #chart {
+            width: 100%;
+            height: 400px;
+        }
+        
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-violet));
+            color: white;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            font-weight: 500;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Loading */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            color: var(--text-secondary);
+            gap: 16px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-indigo);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        #refresh-btn svg {
+            transition: transform 0.3s;
+        }
+        #refresh-btn:hover svg {
+            transform: rotate(180deg);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .control-bar {
+                padding: 12px 16px;
+                gap: 12px;
+            }
+            
+            .export-group {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stat-value {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="control-group">
+            <span class="control-label">User</span>
+            <button class="btn btn-user" id="user-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                alfred
+            </button>
+        </div>
+        
+        <div class="control-group">
+            <button class="btn active" data-view="heatmap">Heatmap</button>
+            <button class="btn" data-view="daily">Day</button>
+            <button class="btn" data-view="weekly">Week</button>
+            <button class="btn" data-view="monthly">Month</button>
+        </div>
+        
+        <div class="control-group date-nav">
+            <button class="btn btn-icon" id="prev-date" title="Previous">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+            </button>
+            <span class="date-display" id="date-display">2026-03-31</span>
+            <button class="btn btn-icon" id="next-date" title="Next">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+            <button class="btn btn-icon" id="refresh-btn" title="Refresh">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"/>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="export-group">
+            <button class="btn btn-export" id="export-csv" title="Export to CSV">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+                CSV
+            </button>
+            <button class="btn btn-export" id="export-png" title="Export to PNG">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                PNG
+            </button>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <h1 class="section-title">🐉 Learning Observability</h1>
+        
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card audio">
+                <div class="stat-value" id="stat-audio">0</div>
+                <div class="stat-label">🔊 Audio Plays</div>
+            </div>
+            <div class="stat-card definition">
+                <div class="stat-value" id="stat-definition">0</div>
+                <div class="stat-label">👁️ Definitions Viewed</div>
+            </div>
+            <div class="stat-card mark">
+                <div class="stat-value" id="stat-mark">0</div>
+                <div class="stat-label">🔖 Words Marked</div>
+            </div>
+            <div class="stat-card unmark">
+                <div class="stat-value" id="stat-unmark">0</div>
+                <div class="stat-label">✅ Words Unmarked</div>
+            </div>
+            <div class="stat-card example">
+                <div class="stat-value" id="stat-example">0</div>
+                <div class="stat-label">💬 Examples Viewed</div>
+            </div>
+        </div>
+        
+        <!-- Chart -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2 class="chart-title" id="chart-title">Yearly Activity Heatmap</h2>
+            </div>
+
+            <div id="chart"></div>
+        </div>
+        
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #4F46E5"></div>
+                <span>Audio Play</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #8B5CF6"></div>
+                <span>Definition View</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #EC4899"></div>
+                <span>Word Mark</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #22D3EE"></div>
+                <span>Word Unmark</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #F97316"></div>
+                <span>Example View</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    
+    <script src="/static/observability.js"></script>
+</body>
+</html>

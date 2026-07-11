@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DragonEnglish</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐉</text></svg>">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="/static/app.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <div style="display: flex; flex: 1; height: 100%; overflow: hidden;">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-content"></div>
+            </div>
+            
+            <!-- Main -->
+            <div class="main-content">
+                <!-- 头部控制栏 -->
+                <div class="control-bar">
+                    <div class="control-group" style="position: relative;">
+                        <button class="voice-select-btn" data-tooltip="Select Voice">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+                        </button>
+                        <div class="voice-dropdown" style="display:none;">
+                            <div class="voice-dropdown-header">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+                                <span>Select Voice</span>
+                            </div>
+                            <div class="voice-list"></div>
+                        </div>
+                    </div>
+                    
+                    <button id="font-settings-btn" class="settings-toolbar-btn" data-tooltip="Font Size">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                    </button>
+                    
+                    <button id="stats-btn" class="settings-toolbar-btn" data-tooltip="Statistics">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+                    </button>
+                    
+                    <button id="observability-btn" class="settings-toolbar-btn" data-tooltip="Observability">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10"/><path d="M12 6a6 6 0 0 1 6 6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </button>
+                    
+                    <button id="dark-theme-btn" class="settings-toolbar-btn" data-tooltip="Toggle Dark Mode">
+                        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M12 4a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0V5a1 1 0 0 0-1-1zM5.05 6.464a1 1 0 0 0-1.414 1.414l.707.707a1 1 0 0 0 1.414-1.414l-.707-.707zM4 12a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1zm14.95-5.536a1 1 0 0 0-1.414-1.414l-.707.707a1 1 0 0 0 1.414 1.414l.707-.707zM8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0zm2 0a2 2 0 1 1 4 0 2 2 0 0 1-4 0zm3 7v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 2 0zm5.364-1.05a1 1 0 0 0-1.414 1.414l.707.707a1 1 0 0 0 1.414-1.414l-.707-.707z"/></svg>
+                        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.958 15.325A8.5 8.5 0 0 1 8.675 3.042a9 9 0 1 0 12.283 12.283z"/></svg>
+                    </button>
+                    
+                    <button id="help-btn" class="settings-toolbar-btn" data-tooltip="Help">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </button>
+                    
+                    <button id="settings-btn" class="settings-toolbar-btn" data-tooltip="Settings">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                    
+                    <button id="scroll-top-btn" class="settings-toolbar-btn" data-tooltip="Scroll to Top">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+                    </button>
+                    
+                    <button id="scroll-bottom-btn" class="settings-toolbar-btn" data-tooltip="Scroll to Bottom">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+                    </button>
+                    
+                    <button id="gamepad-indicator" class="gamepad-indicator" data-tooltip="Card Mode">
+                        <span class="gamepad-icon-wrap">
+                            <svg class="gamepad-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+                            <span class="indicator-dot"></span>
+                        </span>
+                    </button>
+                    <button id="refresh-stats" class="stats-text" data-tooltip="Click to refresh">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 3v6h-6"/></svg>
+                        <span>0 / 0</span>
+                    </button>
+                </div>
+                
+                <!-- Content -->
+                <div class="content-scroll theme-bg">
+                    <!-- Catalogue -->
+                    <div id="catalogue-view" style="padding: 16px 16px 0 16px;">
+                        <div id="catalogue-grid" class="grid"></div>
+                    </div>
+                    
+                    <!-- Study Pages Container -->
+                    <div id="study-pages-container"></div>
+                </div>
+            </div>
+        </div>
+        
+
+        
+        <!-- Finish Study Confirm Modal -->
+        <div id="finish-modal" class="modal-overlay" style="display:none;">
+            <div class="modal">
+                <div style="text-align:center;margin-bottom:16px;">
+                        <div style="width:48px;height:48px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                    <div class="modal-title">Finish Study?</div>
+                    <div id="finish-title" class="modal-text"></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+                    <div style="background:#f5f5f5;padding:12px;border-radius:8px;text-align:center;">
+                        <div id="finish-total" style="font-size:20px;font-weight:700;color:#222;">0</div>
+                        <div style="font-size:10px;color:#999;">Total</div>
+                    </div>
+                    <div style="background:#f5f5f5;padding:12px;border-radius:8px;text-align:center;">
+                        <div id="finish-marked" style="font-size:20px;font-weight:700;color:#f43f5e;">0</div>
+                        <div style="font-size:10px;color:#999;">Unknown</div>
+                    </div>
+                </div>
+                <div class="modal-btns">
+                    <button id="modal-finish-cancel" class="modal-btn cancel">Continue</button>
+                    <button id="modal-finish-confirm" class="modal-btn" style="background:#16a34a;color:white;">Finish</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Settings Modal -->
+        <div id="main-settings-modal" class="modal-overlay" style="display:none;">
+            <div class="modal" style="width:280px;">
+                <div class="modal-title">Settings</div>
+                <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+                    <button id="main-goagain-btn" class="settings-menu-btn danger">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 019-9 9.75 9.75 0 016.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 01-9 9 9.75 9.75 0 01-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                        <span>Go Again!</span>
+                    </button>
+                    <button id="audio-toggle-btn" class="settings-menu-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="sound-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <span>Audio feedback: On</span>
+                    </button>
+                    <button id="about-btn" class="settings-menu-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <span>About</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- About Modal -->
+        <div id="about-modal" class="modal-overlay" style="display:none;">
+            <div class="modal" style="width:320px;">
+                <div style="text-align:center;">
+                        <div style="width:60px;height:60px;background:linear-gradient(135deg,#16a34a,#15803d);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                        <span style="font-size:28px;">🐉</span>
+                    </div>
+                    <div class="modal-title" style="font-size:18px;">DragonEnglish</div>
+                    <div style="font-size:12px;color:#999;margin-bottom:16px;">v1.0.0</div>
+                </div>
+                <div style="font-size:13px;color:#475569;line-height:1.6;text-align:center;margin-bottom:16px;">
+                    A multi-round, anti-forgetting vocabulary learning app designed based on first principles.
+                </div>
+                <div style="font-size:12px;color:#64748b;text-align:center;margin-bottom:4px;">
+                    Author: <span style="color:#16a34a;font-weight:600;">Alfred</span>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;text-align:center;margin-bottom:16px;">
+                    <a href="mailto:alfred.long@qq.com" style="color:#16a34a;text-decoration:none;">alfred.long@qq.com</a>
+                </div>
+                <div style="font-size:11px;color:#64748b;text-align:center;line-height:1.7;margin-bottom:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px;">
+                    软件开源，词库付费：完整词库约 20000 词（示例仅 2000 词）。<br>
+                    价格 <b style="color:#16a34a;">49 元</b>，QQ 群 <b style="color:#16a34a;">826057648</b><br>
+                    也可自行准备数据导入，无需购买。
+                </div>
+                <div style="border-top:1px solid #e5e5e5;padding-top:16px;text-align:center;">
+                    <div style="font-size:16px;font-style:italic;color:#1e293b;font-weight:500;">"Veni, vidi, vici."</div>
+                    <div style="font-size:11px;color:#999;margin-top:4px;">— Julius Caesar</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Go Again Confirm Modal -->
+        <div id="goagain-modal" class="modal-overlay" style="display:none;">
+            <div class="modal">
+                <div class="modal-title" style="color:#dc2626;">⚠️ Reorder All Words?</div>
+                <div class="modal-text">This will shuffle all words into a new order. Type the phrase below to confirm:</div>
+                <div style="background:#fef2f2;padding:8px 12px;border-radius:6px;margin-bottom:12px;text-align:center;font-weight:600;color:#dc2626;">广修万劫证吾道心</div>
+                <input type="text" id="goagain-input" class="goagain-input" placeholder="Type the phrase above...">
+                <div class="modal-btns" style="margin-top:12px;">
+                    <button id="modal-goagain-cancel" class="modal-btn cancel">Cancel</button>
+                    <button id="modal-goagain-confirm" class="modal-btn confirm" disabled>Confirm</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Statistics Modal -->
+        <div id="stats-modal" class="modal-overlay" style="display:none;">
+            <div class="stats-modal-content">
+                <div class="stats-modal-header">
+                    <div class="stats-modal-title">Statistics</div>
+                    <div class="stats-header-right">
+                        <div class="stats-legend">
+                            <div class="legend-item"><span class="legend-color mastered"></span>Mastered</div>
+                            <div class="legend-item"><span class="legend-color unknown"></span>Unknown</div>
+                        </div>
+                        <button class="close-btn" id="stats-modal-close">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="stats-tabs">
+                    <button class="stats-tab active" data-tab="heatmap">Heatmap</button>
+                    <button class="stats-tab" data-tab="histogram">Histogram</button>
+                    <button class="stats-tab" data-tab="babel">Babel</button>
+                </div>
+                <div class="stats-canvas-container">
+                    <div id="stats-chart"></div>
+                    <div id="babel-chart"></div>
+                    <button id="download-stats" class="download-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Help / User Manual Modal -->
+        <div id="help-modal" class="modal-overlay" style="display:none;">
+            <div class="help-modal">
+                <div class="help-modal-header">
+                    <div class="help-modal-title">🐉 DragonEnglish 使用手册</div>
+                    <button class="close-btn" id="help-modal-close">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="help-modal-body">
+                    <div class="help-intro">
+                        <p><b>DragonEnglish</b> 是一款基于"第一性原理"设计的多轮抗遗忘单词学习工具。它通过目录分章、卡片复习、难度分级与数据复盘，帮助你高效记忆单词。</p>
+                        <p>本手册按功能模块逐一介绍界面各部分的用途与操作方法，建议初次使用时通读一遍「快速开始」。</p>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>⚡ 快速开始</h3>
+                        <ol class="help-steps">
+                            <li>在<b>目录页</b>点击一个页码，打开对应的单词学习标签页。</li>
+                            <li>按需点击左上角<b>难度徽章</b>选择 Basic / Medium / Advanced。</li>
+                            <li>浏览单词卡片，点击<b>发音</b>听读音、点击<b>眼睛</b>看释义、点击<b>星标</b>标记生词。</li>
+                            <li>学完一章后，悬停标签点 <b>×</b> 完成学习，记录本轮数据。</li>
+                            <li>想远离屏幕复习时，点击控制栏<b>手柄图标</b>进入卡片模式，用手柄或键盘翻卡。</li>
+                            <li>随时点击<b>统计按钮</b>查看热力图、直方图与巴别塔，了解学习进度。</li>
+                        </ol>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📚 目录与标签页</h3>
+                        <ul>
+                            <li><b>目录页</b>：点击左侧目录网格中的页码，打开对应的单词学习页（标签页）。已掌握的页显示绿色，学习中的页显示黄色。</li>
+                            <li><b>切换标签</b>：点击侧边栏顶部的标签即可切换。当前学习页显示在右侧内容区。</li>
+                            <li><b>关闭标签</b>：鼠标悬停在单词标签上会出现 <b>×</b> 关闭按钮，点击会弹出"完成学习"确认框，确认后记录本轮学习数据。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🃏 单词卡片</h3>
+                        <ul>
+                            <li><b>播放发音</b>（绿色按钮）：朗读单词，使用系统语音。</li>
+                            <li><b>显示/隐藏释义</b>（眼睛按钮）：切换英文与中文释义的显示。</li>
+                            <li><b>标记生词</b>（星标按钮）：标记为"不认识"，卡片高亮，并计入统计。</li>
+                            <li><b>调试</b>（警告按钮）：标记该单词需要重点复习。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🎚️ 难度选择</h3>
+                        <ul>
+                            <li>点击侧边栏左上角的 <b>难度徽章</b>（显示 B / M / A）打开难度抽屉。</li>
+                            <li><b>Basic（基础）</b>：完整中英文释义常驻显示。</li>
+                            <li><b>Medium（中级）</b>：默认隐藏中文，按需点击眼睛按钮显示。</li>
+                            <li><b>Advanced（高级）</b>：英文沉浸模式，默认隐藏所有释义，例句的翻译按钮也隐藏，需自行推断。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🔠 字体设置</h3>
+                        <ul>
+                            <li>点击控制栏的 <b>字体按钮</b> 打开字体抽屉。</li>
+                            <li>分别调整 <b>Basic（单词）</b>、<b>Definition（释义）</b>、<b>Example（例句）</b> 三档字号，支持 + / −，也可一键 <b>重置</b>。设置会自动保存。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🌙 深色模式与音效</h3>
+                        <ul>
+                            <li><b>深色模式</b>：点击控制栏月亮/太阳按钮切换，偏好保存在本地（<code>dragon-dark-theme</code>）。</li>
+                            <li><b>音效反馈</b>：点击控制栏音效按钮开关。开启后，标记、调试、释义切换、完成学习等操作会有合成的提示音。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📊 统计面板</h3>
+                        <ul>
+                            <li>点击控制栏 <b>统计按钮</b> 打开统计弹窗，包含三个标签页：
+                                <ul>
+                                    <li><b>Heatmap（热力图）</b>：展示每日学习掌握（绿色）与未掌握（黄色）情况。</li>
+                                    <li><b>Histogram（直方图）</b>：展示单词难度分布。</li>
+                                    <li><b>Babel（巴别塔）</b>：漏斗图，按学习轮次展示每轮标记的生词数，轮次越早塔底越宽，最新一轮在最上方（塔尖）。</li>
+                                </ul>
+                            </li>
+                            <li>点击 <b>下载</b> 按钮可将当前图表导出为图片。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🎮 卡片模式（手柄 / 远屏学习）</h3>
+                        <ul>
+                            <li>点击控制栏的 <b>手柄图标</b> 进入"卡片模式"：单词以单张大卡片居中展示，一次只看一张，适合远离屏幕用手柄操作。</li>
+                            <li>图标右上角的小圆点表示手柄连接状态：<b>绿色</b>为已连接，<b>灰色</b>为未连接（未连接时仍可用鼠标/键盘操作）。</li>
+                            <li><b>翻卡</b>：手柄 <b>LB / RB</b> 切换上一张/下一张（键盘 <b>← / →</b> 同样可以翻卡）。</li>
+                            <li><b>选择按钮</b>：左摇杆 <b>上下左右</b> 在四个动作按钮（发音 / 释义 / 标记 / 调试）间移动焦点（键盘 <b>↑ / ↓ / ← / →</b>）。</li>
+                            <li><b>确认</b>：手柄 <b>A 键</b> 或键盘 <b>Enter</b> 触发当前焦点按钮。</li>
+                            <li>再次点击 <b>手柄图标</b> 退出卡片模式。（在目录页点击会提示"请先打开单词页"。）</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>🔄 重新开始（Go Again）</h3>
+                        <ul>
+                            <li>在"完成学习"确认框中输入指定短语确认后，所有单词会被重新打乱顺序，开启新一轮学习，并在巴别塔中新增一轮记录。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📈 观察面板（Observability）</h3>
+                        <ul>
+                            <li>点击控制栏 <b>观察面板按钮</b> 在新标签页打开学习行为统计面板，记录标记、发音、复习等操作的时间分布。</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>📦 词库数据与付费说明</h3>
+                        <ul>
+                            <li><b>软件开源</b>：DragonEnglish 本身完全开源，可自由使用、修改与分发。</li>
+                            <li><b>词库付费</b>：随附的<b>完整词库数据</b>是付费内容。仓库内置的 <code>vocabulary.json.example</code> 仅含示例 <b>2000</b> 个单词，完整词库约 <b>20000</b> 个单词。</li>
+                            <li><b>可自行导入</b>：你完全可以自己准备词库数据，按 <code>vocabulary.json</code> 的格式整理后运行 <code>python init_db.py import</code> 导入，这样就无需向我购买。</li>
+                            <li><b>购买完整词库</b>：
+                                <ul>
+                                    <li>价格：<b>49 元人民币</b></li>
+                                    <li>QQ 群：<b>826057648</b></li>
+                                    <li>邮箱：<a href="mailto:alfred.long@qq.com" style="color:#16a34a;text-decoration:none;">alfred.long@qq.com</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Difficulty Drawer -->
+        <div id="diff-drawer" class="diff-drawer" style="display:none;">
+            <button class="diff-option" data-level="basic" data-tooltip="Full translations shown">Basic</button>
+            <button class="diff-option" data-level="medium" data-tooltip="Reveal Chinese on demand">Medium</button>
+            <button class="diff-option" data-level="advanced" data-tooltip="English immersion, no translations">Advanced</button>
+        </div>
+        
+        <!-- Font Size Drawer -->
+        <div id="font-drawer" class="font-drawer" style="display:none;">
+            <div class="setting-item">
+                <label>Basic</label>
+                <div class="control">
+                    <button id="font-basic-minus">-</button>
+                    <span id="font-basic-value" class="value">1.0x</span>
+                    <button id="font-basic-plus">+</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Definition</label>
+                <div class="control">
+                    <button id="font-def-minus">-</button>
+                    <span id="font-def-value" class="value">1.0x</span>
+                    <button id="font-def-plus">+</button>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label>Example</label>
+                <div class="control">
+                    <button id="font-example-minus">-</button>
+                    <span id="font-example-value" class="value">1.0x</span>
+                    <button id="font-example-plus">+</button>
+                </div>
+            </div>
+            <button id="reset-fonts" class="reset-btn">Reset</button>
+        </div>
+        
+        <!-- Global Tooltip -->
+        <div id="global-tooltip" class="action-btn-tooltip"></div>
+        
+        <!-- Toast -->
+        <div id="toast" class="toast"></div>
+    </div>
+</body>
+</html>
